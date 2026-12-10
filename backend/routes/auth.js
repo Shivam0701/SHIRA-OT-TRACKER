@@ -17,7 +17,7 @@ const COOKIE_OPTS = {
   httpOnly: true,
   secure:   process.env.NODE_ENV === 'production',
   sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
-  maxAge:   7 * 24 * 60 * 60 * 1000,
+  maxAge:   6 * 60 * 60 * 1000, // 6 hours
 };
 
 // ── Rate limiters ─────────────────────────────────────────────────────────────
@@ -54,7 +54,7 @@ function signToken(user) {
   return jwt.sign(
     { userId: user.id, email: user.email, name: user.name, role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: '7d' }
+    { expiresIn: '6h' }
   );
 }
 
@@ -440,7 +440,7 @@ router.post('/google/token', (req, res) => {
     const freshToken = jwt.sign(
       { userId: payload.userId, email: payload.email, name: payload.name, role: payload.role },
       process.env.JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '6h' }
     );
     sendAuth(res, 200, { id: payload.userId, name: payload.name, email: payload.email, role: payload.role }, freshToken);
   } catch {
@@ -469,7 +469,7 @@ router.post('/complete-profile', async (req, res) => {
     const freshToken = jwt.sign(
       { userId: user.id, email: user.email, name: user.name, role: user.role },
       process.env.JWT_SECRET,
-      { expiresIn: '7d' }
+      { expiresIn: '6h' }
     );
     await audit('profile_complete', { actorId: user.id, ip: getIp(req), meta: { email: user.email } });
     sendAuth(res, 200, { id: user.id, name: user.name, email: user.email, role: user.role }, freshToken);
