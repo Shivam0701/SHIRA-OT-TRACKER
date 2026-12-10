@@ -5,6 +5,10 @@ module.exports = function authMiddleware(req, res, next) {
   if (!token && req.headers.authorization?.startsWith('Bearer ')) {
     token = req.headers.authorization.split(' ')[1];
   }
+  // Allow token via query param for file download links (GET /export?_token=...)
+  if (!token && req.query._token) {
+    token = req.query._token;
+  }
   if (!token) return res.status(401).json({ error: 'Not authenticated' });
 
   try {
